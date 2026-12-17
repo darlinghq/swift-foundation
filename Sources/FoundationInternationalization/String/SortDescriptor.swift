@@ -248,7 +248,7 @@ public struct SortDescriptor<Compared>: SortComparator, Codable, Sendable {
         self.init(keyPath as KeyPath<Compared, Value?>, order: order)
     }
     
-    #if FOUNDATION_FRAMEWORK
+    #if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
     @_alwaysEmitIntoClient
     @available(macOS 14, iOS 17, tvOS 17, watchOS 10, *)
     public init(_ keyPath: KeyPath<Compared, String> & Sendable, comparator: String.StandardComparator = .localizedStandard) {
@@ -273,6 +273,9 @@ public struct SortDescriptor<Compared>: SortComparator, Codable, Sendable {
         self.init(keyPath as KeyPath<Compared, String?>, comparator: comparator, order: order)
     }
     
+    #endif
+
+    #if FOUNDATION_FRAMEWORK
     @_alwaysEmitIntoClient
     public init(_ keyPath: KeyPath<Compared, Bool> & Sendable, order: SortOrder = .forward) where Compared: NSObject {
         self.init(keyPath as KeyPath<Compared, Bool>, order: order)
@@ -486,7 +489,7 @@ public struct SortDescriptor<Compared>: SortComparator, Codable, Sendable {
         )
     }
 
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
     // TODO: On Darwin, the following initializers use `.localizedStandard` as the default value. Without String.compare(_:options:locale:), we have to leave the default un-set for other platforms. Once we have it, we can re-unify the behavior again.
     // https://github.com/apple/swift-foundation/issues/284
     

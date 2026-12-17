@@ -19,7 +19,7 @@ extension String {
     /// algorithms.
     public struct StandardComparator: SortComparator, Codable, Sendable {
         public typealias Compared = String
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
         // https://github.com/apple/swift-foundation/issues/284
         
         /// Compares `String`s as compared by the Finder.
@@ -28,22 +28,29 @@ extension String {
         ///
         /// The default `SortComparator` used in `String` comparisons.
         public static let localizedStandard = StandardComparator(
-            options: [
-                .numeric,
-                .caseInsensitive,
-                .widthInsensitive,
-                .forcedOrdering
-            ],
+            options: localizedStandardOptions,
             localized: true
         )
 
+#if DARLING_LOCALIZED_SORTING
+        // NSStringCompareOptions flags: numeric, case-insensitive, width-insensitive, and forced ordering.
+        private static let localizedStandardOptions = String.CompareOptions(rawValue: 64 | 1 | 256 | 512)
+#else
+        private static let localizedStandardOptions: String.CompareOptions = [
+            .numeric,
+            .caseInsensitive,
+            .widthInsensitive,
+            .forcedOrdering
+        ]
+#endif
+
         /// Compares `String`s using a localized comparison in the current
         /// locale.
-        public static let localized = StandardComparator(options: [], localized: true)
+        public static let localized = StandardComparator(options: String.CompareOptions(rawValue: 0), localized: true)
 #endif
 
         /// Compares `String`s lexically.
-        public static let lexical = StandardComparator(options: [], localized: false)
+        public static let lexical = StandardComparator(options: String.CompareOptions(rawValue: 0), localized: false)
 
 #if FOUNDATION_FRAMEWORK
         private static let validAlgorithms: [StandardComparator: Selector] = [
@@ -55,6 +62,15 @@ extension String {
             .localized.flipped: #selector(NSString.localizedCompare(_:)),
             .lexical: #selector(NSString.compare(_:)),
             .lexical.flipped: #selector(NSString.compare(_:)),
+        ]
+#elseif DARLING_LOCALIZED_SORTING
+        private static let validAlgorithms: [StandardComparator: Bool] = [
+            .localizedStandard: true,
+            .localizedStandard.flipped: true,
+            .localized: true,
+            .localized.flipped: true,
+            .lexical: true,
+            .lexical.flipped: true,
         ]
 #else
         // https://github.com/apple/swift-foundation/issues/284
@@ -142,7 +158,7 @@ extension String {
         }
 
         public func compare(_ lhs: String, _ rhs: String) -> ComparisonResult {
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
             // https://github.com/apple/swift-foundation/issues/284
             
             if isLocalized {
@@ -188,7 +204,7 @@ extension String {
 
         public var order: SortOrder
 
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
         // https://github.com/apple/swift-foundation/issues/284
         
         /// Creates a `String.Comparator` with the given `CompareOptions` and
@@ -221,7 +237,7 @@ extension String {
         public init(_ standardComparison: StandardComparator) {
             self.order = standardComparison.order
             self.options = standardComparison.options
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
             self.locale = Locale.current
 #else
             // TODO: Until we support String.compare(_:options:locale:) in FoundationInternationalization, only support unlocalized comparisons
@@ -239,7 +255,7 @@ extension String {
         }
 
         public func compare(_ lhs: String, _ rhs: String) -> ComparisonResult {
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
             return lhs.compare(rhs, options: options, locale: locale).withOrder(order)
 #else
             // TODO: Until we support String.compare(_:options:locale:) in FoundationInternationalization, only support unlocalized comparisons
@@ -267,7 +283,7 @@ extension String {
 // in the generic case.
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 extension SortComparator where Self == String.Comparator {
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
     // https://github.com/apple/swift-foundation/issues/284
     
     /// Compares `String`s as compared by the Finder.
