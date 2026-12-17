@@ -96,7 +96,7 @@ public struct KeyPathComparator<Compared>: SortComparator {
         let sendableKP = keyPath._unsafeAssumeSendable
         self.keyPath = sendableKP
         if Value.self is String.Type {
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
             self.comparator = AnySortComparator(String.StandardComparator.localizedStandard)
 #else
             // TODO: Until we support String.compare(_:options:locale:) in FoundationInternationalization, use the lexical default
@@ -134,7 +134,7 @@ public struct KeyPathComparator<Compared>: SortComparator {
         let sendableKP = keyPath._unsafeAssumeSendable
         self.keyPath = sendableKP
         if Value.self is String.Type {
-#if FOUNDATION_FRAMEWORK
+#if FOUNDATION_FRAMEWORK || DARLING_LOCALIZED_SORTING
             self.comparator = AnySortComparator(OptionalComparator(String.StandardComparator.localizedStandard))
 #else
             // TODO: Until we support String.compare(_:options:locale:) in FoundationInternationalization, use the lexical default
